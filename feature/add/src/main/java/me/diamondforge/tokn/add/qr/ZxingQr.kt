@@ -83,9 +83,11 @@ private const val MAX_DECODE_DIMENSION = 2048
 private const val MAX_SCALED_DIMENSION = 2560
 
 /**
- * 鲁棒解码：照片里的二维码常因占比小、模糊、对比度差导致单次自适应二值化失败。
- * 依次尝试 多种缩放 × (自适应 / 全局直方图) 二值化组合，覆盖翻拍屏幕、
- * 远距离拍摄、暗光等场景（与桌面端 OpenCV 需要先放大再解码的经验一致）。
+ * Robust decoding: QR codes in photos often fail a single adaptive-binarization pass
+ * because they are small, blurry, or low-contrast. Try several scale × (adaptive /
+ * global histogram) binarizer combinations, covering photos of screens, distant
+ * shots, and low light (matching the desktop OpenCV experience that upscaling
+ * before decoding helps).
  */
 internal fun decodeQrRobust(bitmap: Bitmap): String? {
     val base = bitmap.downscaleToMax(MAX_DECODE_DIMENSION)
