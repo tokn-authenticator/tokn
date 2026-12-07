@@ -87,6 +87,4 @@
     <plurals name="home_account_count">
         <item quantity="other">显示 %d 个帐户</item>
     </plurals>
-    <string name="next_code_label">下一个：%1$s</string>
-    <string name="cd_copy_code">复制验证码</string>
 </resources>
