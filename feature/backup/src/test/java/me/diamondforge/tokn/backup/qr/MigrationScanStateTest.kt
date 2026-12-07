@@ -85,6 +85,21 @@ class MigrationScanStateTest {
     }
 
     @Test
+    fun `joinedPayload sorts batches scanned out of order`() {
+        val session = sessionWith(
+            mapOf(
+                "first" to MigrationBatchInfo(0, 3, 1),
+                "second" to MigrationBatchInfo(1, 3, 1),
+                "third" to MigrationBatchInfo(2, 3, 1),
+            ),
+        )
+        session.onScanned("third")
+        session.onScanned("first")
+        session.onScanned("second")
+        assertEquals("first\nsecond\nthird", session.joinedPayload())
+    }
+
+    @Test
     fun `reset returns to empty state`() {
         val session = sessionWith(mapOf("a" to MigrationBatchInfo(0, 1, 1)))
         session.onScanned("a")

@@ -1,8 +1,10 @@
 package me.diamondforge.tokn.backup.qr
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import me.diamondforge.tokn.importer.ImportOutcome
 import me.diamondforge.tokn.importer.otpauth.OtpAuthMigrationImporter
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -63,5 +65,40 @@ class MigrationQrImageTest {
         assertNotNull(info)
         assertTrue("batchSize should be positive: ${info!!.batchSize}", info.batchSize >= 1)
         assertTrue("batchIndex should be within size", info.batchIndex < info.batchSize)
+    }
+
+    @Test
+    fun `four dense screenshot QRs import out of order`() {
+        val importer = OtpAuthMigrationImporter()
+        val uris = (0 until 4).map { index ->
+            javaClass.classLoader!!.getResourceAsStream("qr/migration_batch_$index.txt")!!
+                .bufferedReader().use { it.readText() }
+        }
+        val screenshots = (0 until 4).map { index ->
+            javaClass.classLoader!!.getResourceAsStream("qr/migration_batch_$index.png").use {
+                BitmapFactory.decodeStream(it)
+            }
+        }
+        val session = MigrationScanSession(importer::peekBatch)
+
+        try {
+            for (index in listOf(2, 0, 3, 1)) {
+                val decoded = decodeQrFromBitmap(screenshots[index])
+                assertNotNull("failed to decode generated batch $index", decoded)
+                assertEquals("decoded URI differed for batch $index", uris[index], decoded)
+                val event = session.onScanned(decoded!!)
+                assertTrue(
+                    "batch $index produced $event; metadata=${importer.peekBatch(decoded)}",
+                    event is ScanEvent.Accepted,
+                )
+            }
+
+            assertTrue(session.state.isComplete)
+            val outcome = importer.parse(session.joinedPayload().toByteArray(), password = null)
+            assertTrue("expected Success but was $outcome", outcome is ImportOutcome.Success)
+            assertEquals(40, (outcome as ImportOutcome.Success).accounts.size)
+        } finally {
+            screenshots.forEach(Bitmap::recycle)
+        }
     }
 }

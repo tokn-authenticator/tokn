@@ -5,6 +5,7 @@ import me.diamondforge.tokn.domain.model.OtpType
 import me.diamondforge.tokn.importer.ImportOutcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -92,6 +93,51 @@ class OtpAuthMigrationImporterTest {
         assertEquals(null, importer.peekBatch("otpauth://totp/X?secret=AAAA"))
         assertEquals(null, importer.peekBatch("just text"))
         assertEquals(null, importer.peekBatch(""))
+    }
+
+    @Test
+    fun `parse accepts raw plus signs in Base64 query data`() {
+        val encodedUri = (0..255).asSequence()
+            .map { value ->
+                MigrationFixtureWriter.buildUri(
+                    listOf(
+                        rfcVector().copy(
+                            secret = byteArrayOf(value.toByte(), 0xfb.toByte(), 0xff.toByte()),
+                        ),
+                    )
+                )
+            }
+            .first { uri -> android.net.Uri.decode(uri.substringAfter("data=")).contains('+') }
+        val rawUri = "otpauth-migration://offline?data=" +
+                android.net.Uri.decode(encodedUri.substringAfter("data="))
+
+        val accounts = (importer.parse(rawUri.toByteArray(), null) as ImportOutcome.Success).accounts
+        assertEquals(1, accounts.size)
+        assertNotNull(importer.peekBatch(rawUri))
+    }
+
+    @Test
+    fun `parse accepts URL-safe Base64 without padding`() {
+        val encodedUri = MigrationFixtureWriter.buildUri(listOf(rfcVector()))
+        val rawData = android.net.Uri.decode(encodedUri.substringAfter("data="))
+            .replace('+', '-')
+            .replace('/', '_')
+            .trimEnd('=')
+        val uri = "otpauth-migration://offline?data=$rawData"
+
+        val accounts = (importer.parse(uri.toByteArray(), null) as ImportOutcome.Success).accounts
+        assertEquals("JBSWY3DPEHPK3PXP", accounts.single().secret)
+        assertNotNull(importer.peekBatch(uri))
+    }
+
+    @Test
+    fun `peekBatch rejects invalid batch metadata`() {
+        val noBatches = MigrationFixtureWriter.buildUri(listOf(rfcVector()), batchSize = 0)
+        val outOfRange = MigrationFixtureWriter.buildUri(
+            listOf(rfcVector()), batchIndex = 2, batchSize = 2,
+        )
+        assertEquals(null, importer.peekBatch(noBatches))
+        assertEquals(null, importer.peekBatch(outOfRange))
     }
 
     @Test

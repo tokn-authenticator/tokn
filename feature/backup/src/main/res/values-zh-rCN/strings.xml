@@ -8,8 +8,8 @@
     <string name="auto_backup_entry_desc">Back up to a folder on every change</string>
     <string name="import_from_file">从文件读取帐户</string>
     <string name="import_from_file_desc">从备份文件或其他应用导入账户</string>
-    <string name="import_from_google_auth">从Google Authenticator迁移</string>
-    <string name="import_from_google_auth_desc">扫描 Google Authenticator 提供的导出用二维码</string>
+    <string name="import_from_google_auth">从 Google Authenticator 等应用批量导入</string>
+    <string name="import_from_google_auth_desc">支持 Google Authenticator 及类似应用的批量导出二维码，可扫描或从多张图片导入</string>
     <string name="export_vault">导出Tokn密钥库</string>
     <string name="export_vault_desc">将您的账户写入到您保管的文件</string>
     <string name="export_dialog_body">将您的所有账户写入文件，选择下方的文件格式，并决定是否用密码锁定文件。</string>

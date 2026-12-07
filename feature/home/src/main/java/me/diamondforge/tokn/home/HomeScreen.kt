@@ -245,22 +245,15 @@ fun HomeScreen(
                                     groups = cardGroups,
                                     groupColorFor = { groupColors[it.lowercase()] },
                                     onTap = {
-                                        if (selectionMode) {
-                                            viewModel.toggleSelection(item.account.id)
-                                        } else if (isMasked) {
-                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            viewModel.reveal(item)
-                                        } else when (uiState.tapBehavior) {
-                                            TapBehavior.NONE -> Unit
-                                            TapBehavior.SINGLE -> {
+                                        when {
+                                            selectionMode ->
+                                                viewModel.toggleSelection(item.account.id)
+                                            isMasked -> {
                                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                                viewModel.copyToClipboard(item)
-                                                scope.launch {
-                                                    snackbarHostState.showSnackbar(copiedMessage)
-                                                }
+                                                viewModel.reveal(item)
                                             }
-
-                                            TapBehavior.DOUBLE -> Unit
+                                            // 点条目进入详情；复制走卡片上的复制按钮
+                                            else -> onEditAccount(item.account.id)
                                         }
                                     },
                                     onDoubleTap = if (uiState.tapBehavior == TapBehavior.DOUBLE) {
@@ -283,6 +276,15 @@ fun HomeScreen(
                                         }
                                     },
                                     onIncrementCounter = { viewModel.incrementHotpCounter(item.account.id) },
+                                    onCopyCode = {
+                                        if (!selectionMode && !isMasked) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            viewModel.copyToClipboard(item)
+                                            scope.launch {
+                                                snackbarHostState.showSnackbar(copiedMessage)
+                                            }
+                                        }
+                                    },
                                 )
                             }
                         }

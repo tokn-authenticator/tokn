@@ -50,10 +50,7 @@ class OtpAuthMigrationImporter @Inject constructor() : ExternalImporter {
         if (lines.isEmpty()) return ImportOutcome.Malformed()
 
         for (line in lines) {
-            val data = runCatching { Uri.parse(line).getQueryParameter("data") }.getOrNull()
-                ?: return ImportOutcome.Malformed()
-            val decoded = runCatching { Base64.decode(data, Base64.DEFAULT) }
-                .getOrElse { return ImportOutcome.Malformed(it) }
+            val decoded = decodePayload(line) ?: return ImportOutcome.Malformed()
             val batch = runCatching { decodeMigrationPayload(decoded) }
                 .getOrElse { return ImportOutcome.Malformed(it) }
             accounts.addAll(batch)
@@ -64,13 +61,11 @@ class OtpAuthMigrationImporter @Inject constructor() : ExternalImporter {
     /**
      * Reads only the batch metadata from a migration URI. Used by the QR scanner to
      * track progress without paying for full entry decoding. Returns null for non-migration
-     * input or unparseable bytes.
+     * input, unparseable bytes, or invalid batch metadata.
      */
     fun peekBatch(uri: String): MigrationBatchInfo? {
         if (!uri.trimStart().startsWith("otpauth-migration://", ignoreCase = true)) return null
-        val data = runCatching { Uri.parse(uri).getQueryParameter("data") }.getOrNull()
-            ?: return null
-        val bytes = runCatching { Base64.decode(data, Base64.DEFAULT) }.getOrNull() ?: return null
+        val bytes = decodePayload(uri) ?: return null
 
         var batchSize = 0
         var batchIndex = 0
@@ -88,7 +83,23 @@ class OtpAuthMigrationImporter @Inject constructor() : ExternalImporter {
             }
         }.getOrElse { return null }
 
+        if (batchSize <= 0 || batchIndex !in 0 until batchSize) return null
         return MigrationBatchInfo(batchIndex = batchIndex, batchSize = batchSize, batchId = batchId)
+    }
+
+    /**
+     * Android's URI query parser treats an unescaped '+' as a space. Some compatible
+     * exporters emit raw Base64 instead of percent-encoding it, so restore that character
+     * before decoding. URL-safe Base64 is accepted as well.
+     */
+    private fun decodePayload(uri: String): ByteArray? {
+        val data = runCatching { Uri.parse(uri).getQueryParameter("data") }.getOrNull()
+            ?.replace(' ', '+')
+            ?.takeIf { it.isNotEmpty() }
+            ?: return null
+        val flags = if (data.any { it == '-' || it == '_' }) Base64.URL_SAFE else Base64.DEFAULT
+        return runCatching { Base64.decode(data, flags) }.getOrNull()
+            ?.takeIf { it.isNotEmpty() }
     }
 
     private fun decodeMigrationPayload(bytes: ByteArray): List<OtpAccount> {

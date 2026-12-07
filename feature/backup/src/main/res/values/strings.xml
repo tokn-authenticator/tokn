@@ -8,8 +8,8 @@
     <string name="auto_backup_entry_desc">Back up to a folder on every change</string>
     <string name="import_from_file">Read accounts from a file</string>
     <string name="import_from_file_desc">Import accounts from a backup or another app</string>
-    <string name="import_from_google_auth">Migrate from Google Authenticator</string>
-    <string name="import_from_google_auth_desc">Scan the transfer QR codes Google Authenticator hands out</string>
+    <string name="import_from_google_auth">Import from Google Authenticator &amp; compatible apps</string>
+    <string name="import_from_google_auth_desc">Scan or select multiple QR images exported by Google Authenticator and compatible apps</string>
     <string name="export_vault">Export Tokn vault</string>
     <string name="export_vault_desc">Write your accounts to a file you keep</string>
     <string name="export_dialog_body">Writes every account to a file. Pick a file format below and decide whether the file should be locked with a password.</string>
