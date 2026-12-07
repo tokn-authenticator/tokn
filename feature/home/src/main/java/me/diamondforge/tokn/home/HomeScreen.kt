@@ -252,7 +252,7 @@ fun HomeScreen(
                                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                                 viewModel.reveal(item)
                                             }
-                                            // 点条目进入详情；复制走卡片上的复制按钮
+                                            // tap opens account details; copying lives on the card's copy button
                                             else -> onEditAccount(item.account.id)
                                         }
                                     },
@@ -379,7 +379,7 @@ fun HomeScreen(
 
 @Composable
 private fun EmptyState(modifier: Modifier = Modifier, isFiltered: Boolean = false) {
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = if (isFiltered) stringResource(R.string.no_results_title)
