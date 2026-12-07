@@ -93,4 +93,6 @@
         <item quantity="one">Showing %d account</item>
         <item quantity="other">Showing %d accounts</item>
     </plurals>
+    <string name="next_code_label">Next: %1$s</string>
+    <string name="cd_copy_code">Copy code</string>
 </resources>

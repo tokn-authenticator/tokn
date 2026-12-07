@@ -72,5 +72,8 @@ class MigrationScanSession(private val peek: (String) -> MigrationBatchInfo?) {
         state = MigrationScanState()
     }
 
-    fun joinedPayload(): String = state.uris.joinToString("\n")
+    /** Keep parser input deterministic even when the user picks images out of order. */
+    fun joinedPayload(): String = state.uris
+        .sortedBy { peek(it)?.batchIndex ?: Int.MAX_VALUE }
+        .joinToString("\n")
 }
