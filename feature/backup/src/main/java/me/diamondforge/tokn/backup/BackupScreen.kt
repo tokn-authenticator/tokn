@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -73,6 +74,7 @@ import me.diamondforge.tokn.ui.auth.VaultAuthGate
 fun BackupScreen(
     onBack: () -> Unit,
     onScanMigration: () -> Unit = {},
+    onExportMigration: () -> Unit = {},
     onAutoBackup: () -> Unit = {},
     onAuthenticate: suspend () -> Boolean = { true },
     viewModel: BackupViewModel = hiltViewModel(),
@@ -86,6 +88,9 @@ fun BackupScreen(
     // Non-null once an export format is chosen and awaiting the auth gate
     // (biometric or vault password) before the file picker opens.
     var pendingAuthRequest by remember { mutableStateOf<ExportRequest?>(null) }
+
+    // True while the QR export entry awaits the same auth gate before navigating.
+    var pendingQrExport by remember { mutableStateOf(false) }
 
     // Captured at OK-time and replayed once the file picker returns the target Uri.
     var pendingExportRequest by remember { mutableStateOf<ExportRequest?>(null) }
@@ -181,6 +186,19 @@ fun BackupScreen(
             if (request != null) proceedWithExport(request)
         },
         onCancelled = { pendingAuthRequest = null },
+    )
+
+    VaultAuthGate(
+        active = pendingQrExport,
+        resolveMode = viewModel::authMode,
+        authenticateBiometric = onAuthenticate,
+        verifyPassword = viewModel::verifyVaultPassword,
+        onAuthorized = {
+            pendingQrExport = false
+            viewModel.suppressLock()
+            onExportMigration()
+        },
+        onCancelled = { pendingQrExport = false },
     )
 
     if (showSourcePicker) {
@@ -390,6 +408,14 @@ fun BackupScreen(
                                     subtitle = stringResource(R.string.export_vault_desc),
                                     icon = Icons.Default.FileDownload,
                                     onClick = { showExportDialog = true },
+                                )
+                            },
+                            {
+                                BackupRow(
+                                    title = stringResource(R.string.export_to_google_auth),
+                                    subtitle = stringResource(R.string.export_to_google_auth_desc),
+                                    icon = Icons.Default.QrCode,
+                                    onClick = { pendingQrExport = true },
                                 )
                             },
                         ),

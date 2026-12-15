@@ -12,6 +12,14 @@
     <string name="import_from_google_auth_desc">扫描 Google Authenticator 提供的导出用二维码</string>
     <string name="export_vault">导出Tokn密钥库</string>
     <string name="export_vault_desc">将您的账户写入到您保管的文件</string>
+    <string name="export_to_google_auth">导出到 Google Authenticator 及兼容应用</string>
+    <string name="export_to_google_auth_desc">生成可被其他验证器应用批量扫码导入的二维码</string>
+    <string name="export_migration_title">导出二维码</string>
+    <string name="export_migration_warning">任何扫描这些二维码的人都能复制您的账户，请注意遮挡保密。</string>
+    <string name="export_migration_page">第 %1$d / %2$d 张</string>
+    <string name="export_migration_accounts">共 %d 个账户</string>
+    <string name="export_migration_empty">没有可导出的账户。</string>
+    <string name="export_migration_failed">无法导出 %1$s：密钥不是有效的 Base32。</string>
     <string name="export_dialog_body">将您的所有账户写入文件，选择下方的文件格式，并决定是否用密码锁定文件。</string>
     <string name="export_format_label">文件格式</string>
     <string name="export_format_tokn">Tokn 密钥库(.kv)</string>

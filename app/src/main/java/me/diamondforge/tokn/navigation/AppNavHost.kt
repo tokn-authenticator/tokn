@@ -75,6 +75,7 @@ import me.diamondforge.tokn.add.FromImageScreen
 import me.diamondforge.tokn.add.ManualEntryScreen
 import me.diamondforge.tokn.add.QrScannerScreen
 import me.diamondforge.tokn.backup.BackupScreen
+import me.diamondforge.tokn.backup.qr.MigrationExportScreen
 import me.diamondforge.tokn.backup.qr.MigrationScanScreen
 import me.diamondforge.tokn.data.preferences.SyncMethod
 import me.diamondforge.tokn.home.EditAccountScreen
@@ -349,12 +350,16 @@ fun AppNavHost(
             BackupScreen(
                 onBack = { navController.popBackStack() },
                 onScanMigration = { entry.navigateOnce(navController, Screen.MigrationScan.route) },
+                onExportMigration = { entry.navigateOnce(navController, Screen.MigrationExport.route) },
                 onAutoBackup = { entry.navigateOnce(navController, Screen.AutoBackup.route) },
                 onAuthenticate = onAuthenticate,
             )
         }
         composable(Screen.MigrationScan.route) {
             MigrationScanScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Screen.MigrationExport.route) {
+            MigrationExportScreen(onBack = { navController.popBackStack() })
         }
         composable(Screen.AutoBackup.route) {
             AutoBackupScreen(onBack = { navController.popBackStack() })
@@ -557,6 +562,7 @@ sealed class Screen(val route: String) {
     data object ThirdPartyLicenses : Screen("about/third_party")
     data object Backup : Screen("backup")
     data object MigrationScan : Screen("backup/migration_scan")
+    data object MigrationExport : Screen("backup/migration_export")
     data object AutoBackup : Screen("settings/auto_backup")
     data object Sync : Screen("sync")
     data object SyncSendFlow : Screen("sync/send_flow")

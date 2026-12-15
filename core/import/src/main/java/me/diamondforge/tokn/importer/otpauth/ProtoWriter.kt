@@ -2,6 +2,10 @@ package me.diamondforge.tokn.importer.otpauth
 
 import java.io.ByteArrayOutputStream
 
+/**
+ * Minimal protobuf wire-format writer, counterpart to [ProtoReader]. Supports varint and
+ * length-delimited fields — all the Google Authenticator `MigrationPayload` schema needs.
+ */
 internal class ProtoWriter {
     private val out = ByteArrayOutputStream()
 
