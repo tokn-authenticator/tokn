@@ -1,3 +1,14 @@
+buildscript {
+    dependencies {
+        constraints {
+            classpath(libs.guava)
+            classpath("org.bouncycastle:bcprov-jdk18on:${libs.versions.bouncycastle.get()}")
+            classpath("org.bouncycastle:bcpkix-jdk18on:${libs.versions.bouncycastle.get()}")
+            classpath("org.bouncycastle:bcutil-jdk18on:${libs.versions.bouncycastle.get()}")
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
