@@ -58,7 +58,7 @@ class MigrationTest {
         db.query("SELECT `group`, usage_count, last_used_at, icon_pack_id, deleted_at FROM otp_accounts")
             .use { c ->
                 assertTrue(c.moveToFirst())
-                assertEquals("['Work']", c.getString(0))
+                assertEquals("[\"Work\"]", c.getString(0))
                 assertEquals(0, c.getInt(1))
                 assertEquals(0L, c.getLong(2))
                 assertTrue(c.isNull(3))
@@ -84,7 +84,7 @@ class MigrationTest {
 
         db.query("SELECT `group` FROM otp_accounts").use { c ->
             assertTrue(c.moveToFirst())
-            assertEquals("['Work']", c.getString(0))
+            assertEquals("[\"Work\"]", c.getString(0))
         }
         db.query("SELECT COUNT(*) FROM groups").use { c ->
             assertTrue(c.moveToFirst())
@@ -99,8 +99,23 @@ class MigrationTest {
         AppDatabase.MIGRATION_4_5.migrate(db)
 
         val raw = singleGroupColumn()
-        assertEquals("['Work']", raw)
+        assertEquals("[\"Work\"]", raw)
         assertEquals(listOf("Work"), entityWithGroups(raw).toDomain().groups)
+    }
+
+    @Test
+    fun `migration 4 to 5 keeps apostrophes, backslashes and quotes in group names`() {
+        val names = listOf("Mom's", "C:\\new", "x\\q", "say \"hi\"", "[a, b]")
+        val decoded = names.associateWith { name ->
+            db.execSQL("DROP TABLE otp_accounts")
+            db.execSQL(CREATE_V1)
+            toV4()
+            insertWithGroup(name)
+            AppDatabase.MIGRATION_4_5.migrate(db)
+            entityWithGroups(singleGroupColumn()).toDomain().groups
+        }
+
+        assertEquals(names.associateWith { listOf(it) }, decoded)
     }
 
     @Test
@@ -127,10 +142,54 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun `migration 7 to 8 repairs group values written by the old 4 to 5 migration`() {
+        toV7()
+        val legacy = mapOf(
+            "['Work']" to listOf("Work"),
+            "['Mom''s']" to listOf("Mom's"),
+            "['C:\\new']" to listOf("C:\\new"),
+            "[\"['Mom''s']\",\"Home\"]" to listOf("Mom's", "Home"),
+            "[\"Work\"]" to listOf("Work"),
+        )
+        legacy.keys.forEach { insertWithGroup(it) }
+
+        AppDatabase.MIGRATION_7_8.migrate(db)
+
+        val rows = db.query("SELECT `group` FROM otp_accounts ORDER BY id").use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(0)) }
+        }
+        assertEquals(legacy.values.toList(), rows.map { entityWithGroups(it).toDomain().groups })
+        assertTrue(rows.none { it.contains("['") })
+    }
+
+    @Test
+    fun `migration 7 to 8 renames broken group rows and drops duplicates`() {
+        toV7()
+        val insert = "INSERT INTO groups (name, color_argb, sort_order) VALUES (?, ?, ?)"
+        db.execSQL(insert, arrayOf<Any?>("['Mom''s']", 1, 0))
+        db.execSQL(insert, arrayOf<Any?>("['Work']", null, 1))
+        db.execSQL(insert, arrayOf<Any?>("work", null, 2))
+
+        AppDatabase.MIGRATION_7_8.migrate(db)
+
+        val names = db.query("SELECT name, color_argb FROM groups ORDER BY sort_order").use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(0) to c.getInt(1)) }
+        }
+        assertEquals(listOf("Mom's" to 1, "work" to 0), names)
+    }
+
     private fun toV4() {
         AppDatabase.MIGRATION_1_2.migrate(db)
         AppDatabase.MIGRATION_2_3.migrate(db)
         AppDatabase.MIGRATION_3_4.migrate(db)
+    }
+
+    private fun toV7() {
+        toV4()
+        AppDatabase.MIGRATION_4_5.migrate(db)
+        AppDatabase.MIGRATION_5_6.migrate(db)
+        AppDatabase.MIGRATION_6_7.migrate(db)
     }
 
     private fun insertWithGroup(group: String?) {
