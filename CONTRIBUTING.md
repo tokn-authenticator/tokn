@@ -8,7 +8,10 @@ manageable.
 
 - For anything bigger than a small fix, open an issue first so we can agree
   on the approach before you put time into it.
-- Keep a PR to one change. Unrelated cleanups go in a separate PR.
+- One feature or fix per pull request. If you have three improvements, open
+  three PRs. A PR that bundles several changes can't be partly accepted, so
+  I'll ask you to split it before I review it. Unrelated cleanups go in a
+  separate PR as well.
 - Make sure `./gradlew assembleDebug` and the unit tests pass. If you fix a
   bug, a test that would have caught it is appreciated.
 - Explain in the description what was wrong, how it showed up, and why your
