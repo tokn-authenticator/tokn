@@ -1,0 +1,3 @@
+* New: export your accounts as QR codes that Google Authenticator and compatible apps can scan in bulk (Settings > Backup & Restore).
+* Improved: QR codes in photos and screenshots are recognized more reliably, and transfer codes from more Google Authenticator-compatible apps can be imported.
+* Fixed: group names with an apostrophe or backslash that an older update had garbled are repaired.
