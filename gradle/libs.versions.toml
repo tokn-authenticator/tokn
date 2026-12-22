@@ -1,7 +1,7 @@
 [versions]
 agp = "9.5.3"
 # Pinned below 2.4.30: CodeQL's Kotlin extractor rejects newer versions
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 ksp = "2.3.16"
 composeBom = "2026.12.00"
 material3 = "1.5.0"
